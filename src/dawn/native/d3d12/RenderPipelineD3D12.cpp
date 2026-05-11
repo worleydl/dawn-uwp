@@ -475,12 +475,14 @@ MaybeError RenderPipeline::InitializeImpl() {
     if (!cacheHit) {
         // Cache misses, need to get pipeline cached blob and store.
         cacheTimer.RecordMicroseconds("D3D12.CreateGraphicsPipelineState.CacheMiss");
+#ifndef _UWP
         ComPtr<ID3DBlob> d3dBlob;
         if (!device->GetInstance()->ConsumedError(
                 CheckHRESULT(GetPipelineState()->GetCachedBlob(&d3dBlob),
                              "D3D12 render pipeline state get cached blob"))) {
             device->StoreCachedBlob(GetCacheKey(), CreateBlob(std::move(d3dBlob)));
         }
+#endif
     } else {
         cacheTimer.RecordMicroseconds("D3D12.CreateGraphicsPipelineState.CacheHit");
     }
